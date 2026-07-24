@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mental Health Exam 3 — Flashcards | Modules 7-9</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f5f0df;--surface:#fffdf5;--surface2:#f2e8ca;
+--rose:#b8901f;--roseL:#d4ab48;--roseD:#8a6a14;--roseBg:#fbf1d6;--roseBorder:#e6c878;
+--mocha:#1f5c3d;--mochaL:#2d7a52;--mochaD:#0f3a24;--blushL:#e5f0e6;--cream:#fdfbf0;
+--tx:#20261c;--tx2:#3d4634;--tx3:#7c8567;
+--border:#ddd09a;--borderL:#ece0ba;
+--ok:#2e7d4f;--okBg:#eaf5ee;--okBorder:#a8d9bb;
+--shadow:0 1px 4px rgba(30,50,20,.09);--shadow2:0 6px 24px rgba(30,50,20,.20);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.6;min-height:100vh}
+.screen{display:none;min-height:100vh}
+.screen.on{display:block}
+
+/* HOME */
+#screen-home{padding:2rem 1rem 4rem}
+.home-wrap{max-width:760px;margin:0 auto}
+.home-hdr{text-align:center;margin-bottom:2rem;background:linear-gradient(135deg,var(--mochaD),var(--mocha) 60%,var(--mochaL));border-radius:16px;padding:2.4rem 1.5rem;color:#fff;position:relative;overflow:hidden}
+.home-hdr::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:rgba(212,171,72,.16);pointer-events:none}
+.home-hdr h1{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;position:relative}
+.home-hdr p{margin-top:.5rem;font-size:.9rem;color:rgba(255,255,255,.82);position:relative}
+.progress-summary{display:flex;justify-content:center;gap:1.6rem;margin-top:1.1rem;position:relative}
+.progress-summary .ps-item{text-align:center}
+.progress-summary .ps-num{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;color:#fff}
+.progress-summary .ps-label{font-size:.68rem;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.05em}
+.mod-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:1.4rem 1.6rem;margin-bottom:1rem;box-shadow:var(--shadow);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:1rem}
+.mod-card:hover{border-color:var(--rose);box-shadow:var(--shadow2);transform:translateY(-2px)}
+.mod-icon{font-size:2.2rem;flex-shrink:0}
+.mod-info{flex:1}
+.mod-info h3{font-family:'Playfair Display',serif;color:var(--mocha);font-size:1.15rem}
+.mod-info p{font-size:.8rem;color:var(--tx3);margin-top:.2rem}
+.mod-count{font-size:.75rem;font-weight:700;color:var(--roseD);background:var(--roseBg);border:1px solid var(--roseBorder);border-radius:20px;padding:4px 12px;white-space:nowrap}
+.all-card{background:linear-gradient(135deg,var(--roseBg),var(--blushL));border:1.5px solid var(--roseBorder)}
+.section-divider{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);margin:1.6rem 0 .7rem;text-align:center}
+
+/* DECK VIEWER */
+#screen-deck{padding:0 0 3rem}
+.deck-topbar{position:sticky;top:0;z-index:100;background:var(--mochaD);color:#fff;padding:.8rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.deck-topbar .prog-txt{font-size:.82rem;font-weight:600}
+.deck-topbar-right{display:flex;gap:.5rem;align-items:center}
+.icon-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;padding:6px 13px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:5px}
+.icon-btn:hover{background:rgba(255,255,255,.28)}
+.icon-btn.exit-btn{background:rgba(161,58,42,.35);border-color:rgba(220,120,100,.5)}
+.icon-btn.exit-btn:hover{background:rgba(161,58,42,.55)}
+.prog-bar-track{height:5px;background:rgba(255,255,255,.15)}
+.prog-bar-fill{height:100%;background:var(--roseL);transition:width .25s}
+
+.deck-body{max-width:680px;margin:0 auto;padding:2rem 1.2rem 1rem}
+.topic-badge-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem}
+.topic-badge{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--roseD);background:var(--roseBg);border:1px solid var(--roseBorder);border-radius:20px;padding:4px 12px}
+.mod-tag{font-size:.72rem;font-weight:700;color:var(--tx3)}
+
+.card-scene{perspective:1800px;width:100%;height:400px;margin-bottom:1.4rem}
+.flip-card{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;cursor:pointer}
+.flip-card.flipped{transform:rotateY(180deg)}
+.card-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;box-shadow:var(--shadow2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.2rem 2rem;text-align:center;border:1.5px solid var(--border)}
+.card-front{background:var(--surface)}
+.card-back{background:linear-gradient(135deg,var(--blushL),var(--roseBg));transform:rotateY(180deg)}
+.card-label{position:absolute;top:16px;left:20px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3)}
+.card-hint{position:absolute;bottom:16px;font-size:.72rem;color:var(--tx3);font-style:italic}
+.card-q{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--tx);line-height:1.5;max-height:290px;overflow-y:auto}
+.card-a{font-size:.96rem;color:var(--tx2);line-height:1.7;max-height:290px;overflow-y:auto;padding:0 .3rem}
+.card-a strong{color:var(--mocha)}
+
+@media(max-width:600px){
+.card-scene{height:440px}
+.card-q{font-size:1.1rem}
+.card-a{font-size:.88rem}
+}
+
+.deck-nav{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.nav-btn{padding:11px 22px;border-radius:9px;border:1.5px solid var(--border);background:var(--surface2);color:var(--mocha);font-weight:700;font-size:.85rem;cursor:pointer;font-family:'Inter',sans-serif}
+.nav-btn:hover:not(:disabled){background:var(--roseBg);border-color:var(--rose)}
+.nav-btn:disabled{opacity:.4;cursor:default}
+.nav-btn.flip-btn{background:var(--mocha);color:#fff;border-color:var(--mocha)}
+.nav-btn.flip-btn:hover{background:var(--mochaD)}
+
+.dots-row{display:flex;flex-wrap:wrap;gap:5px;margin:1.4rem 0 0;justify-content:center}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--borderL);cursor:pointer;transition:all .15s}
+.dot.cur{background:var(--mocha);width:22px;border-radius:5px}
+.dot.seen{background:var(--roseBorder)}
+
+.mastery-row{text-align:center;margin-top:1rem;display:flex;gap:.6rem;justify-content:center}
+.mastery-btn{padding:8px 18px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface);font-size:.78rem;font-weight:600;cursor:pointer;color:var(--tx2)}
+.mastery-btn.got-it{color:var(--ok)}
+.mastery-btn.got-it.active{background:var(--okBg);border-color:var(--okBorder)}
+.mastery-btn.study-again{color:var(--roseD)}
+.mastery-btn.study-again.active{background:var(--roseBg);border-color:var(--roseBorder)}
+</style>
+</head>
+<body>
+
+<!-- HOME SCREEN -->
+<div id="screen-home" class="screen on">
+<div class="home-wrap">
+<div class="home-hdr">
+<h1>🗂️ Mental Health Exam 3 — Flashcards</h1>
+<p>Modules 7-9 · Bipolar &amp; Schizophrenia · Neurocognitive &amp; Substance Use · Eating Disorders &amp; Peds</p>
+<div class="progress-summary">
+<div class="ps-item"><div class="ps-num" id="ps-total">0</div><div class="ps-label">Total Cards</div></div>
+<div class="ps-item"><div class="ps-num" id="ps-mastered">0</div><div class="ps-label">Mastered</div></div>
+</div>
+</div>
+<div id="mod-list"></div>
+</div>
+</div>
+
+<!-- DECK SCREEN -->
+<div id="screen-deck" class="screen">
+<div class="deck-topbar">
+<span class="prog-txt" id="deck-prog-txt">Card 1 of 20</span>
+<div class="deck-topbar-right">
+<button class="icon-btn" id="shuffle-btn">🔀 Shuffle</button>
+<button class="icon-btn exit-btn" id="exit-btn">✕ Exit</button>
+</div>
+</div>
+<div class="prog-bar-track"><div class="prog-bar-fill" id="prog-fill" style="width:0%"></div></div>
+<div class="deck-body">
+<div class="topic-badge-row">
+<span class="topic-badge" id="topic-badge">Topic</span>
+<span class="mod-tag" id="mod-tag">Module 7</span>
+</div>
+<div class="card-scene">
+<div class="flip-card" id="flip-card">
+<div class="card-face card-front">
+<span class="card-label">Question</span>
+<div class="card-q" id="card-front-text"></div>
+<span class="card-hint">👆 tap card to flip</span>
+</div>
+<div class="card-face card-back">
+<span class="card-label">Answer</span>
+<div class="card-a" id="card-back-text"></div>
+<span class="card-hint">👆 tap to flip back</span>
+</div>
+</div>
+</div>
+<div class="mastery-row">
+<button class="mastery-btn study-again" id="study-again-btn">🔁 Study Again</button>
+<button class="mastery-btn got-it" id="got-it-btn">✓ Got It</button>
+</div>
+<div class="deck-nav" style="margin-top:1.4rem">
+<button class="nav-btn" id="prev-btn">← Previous</button>
+<button class="nav-btn flip-btn" id="flip-btn">↺ Flip Card</button>
+<button class="nav-btn" id="next-btn">Next →</button>
+</div>
+<div class="dots-row" id="dots-row"></div>
+</div>
+</div>
+
+<script>
+var CARDS = [
+// ═══════ MODULE 7: BIPOLAR TYPES & CRITERIA ═══════
+{m:7,t:'Bipolar Types & Criteria',f:'What is the key difference between Bipolar I and Bipolar II disorder?',b:'<strong>Bipolar I:</strong> at least ONE full manic episode (a major depressive episode often happens too, but isn\'t required for diagnosis).<br><strong>Bipolar II:</strong> at least one hypomanic episode PLUS a major depressive episode — but NEVER a full manic episode. If a full manic episode ever happens, it becomes Bipolar I.'},
+{m:7,t:'Bipolar Types & Criteria',f:'What is Cyclothymic Disorder?',b:'Hypomanic symptoms alternating with mild depressive (dysthymic) symptoms for at least 2 years in adults (1 year in kids/teens) — milder and longer-lasting than Bipolar I or II. About 15-50% of people with cyclothymia eventually develop full Bipolar I or II.'},
+{m:7,t:'Bipolar Types & Criteria',f:'How long must a manic episode last, versus a hypomanic episode?',b:'<strong>Manic:</strong> at least 1 week (or any length if the person is hospitalized).<br><strong>Hypomanic:</strong> at least 4 consecutive days.<br>Memory trick: hypomania is the "smaller" version — shorter, milder, and never includes psychosis.'},
+{m:7,t:'Bipolar Types & Criteria',f:'Can a hypomanic episode include psychotic features like delusions or hallucinations?',b:'No — by definition, hypomania never includes psychosis. If psychotic features are present, the episode is automatically classified as full mania, not hypomania, regardless of how short it lasts.'},
+{m:7,t:'Bipolar Types & Criteria',f:'What is Rapid-Cycling Bipolar Disorder?',b:'Its own recognized clinical presentation (not just a specifier) defined by 4 or more mood episodes within 12 months. It\'s harder to treat and linked to worse overall functioning.'},
+{m:7,t:'Bipolar Types & Criteria',f:'What does the DIG FAST mnemonic help you remember?',b:'The 7 symptoms of a manic episode: <strong>D</strong>istractibility, <strong>I</strong>mpulsivity/Indiscretion, <strong>G</strong>randiosity, <strong>F</strong>light of ideas, increased <strong>A</strong>ctivity, decreased need for <strong>S</strong>leep, <strong>T</strong>alkativeness (pressured speech). You need 3 of these (or 4 if mood is ONLY irritable, not elevated) to diagnose mania.'},
+{m:7,t:'Bipolar Types & Criteria',f:'Name 3 DSM-5 specifiers that can be added to a bipolar diagnosis, besides "with psychotic features."',b:'<strong>With mixed features</strong> (depression symptoms happening at the same time as mania — raises suicide risk), <strong>with rapid cycling</strong>, <strong>with melancholic features</strong> (pronounced inability to feel pleasure), <strong>with atypical features</strong> (mood reactivity, increased appetite/sleep), <strong>with peripartum onset</strong>, and <strong>with seasonal pattern</strong>.'},
+{m:7,t:'Bipolar Types & Criteria',f:'What do the "with catatonic features" and "with anxious distress" specifiers mean for a bipolar episode?',b:'<strong>With catatonic features:</strong> extreme motor symptoms (immobility or unusual movements) during the mood episode — notably, this specifier means ECT is often considered FIRST-LINE treatment.<br><strong>With anxious distress:</strong> prominent anxiety alongside the mood episode — carries no major treatment implication on its own, but signals extra anxiety-focused support may help.'},
+{m:7,t:'Bipolar Types & Criteria',f:'How does bipolar depression usually differ from regular (unipolar) major depression?',b:'Bipolar depression: slightly more common in males, earlier onset, MORE total episodes over a lifetime, more oversleeping, more appetite/carb cravings, more psychomotor slowing, and a higher risk of substance use and suicide.<br>Unipolar depression: affects women more, appears later in life, more often involves agitated depression with physical symptoms.'},
+{m:7,t:'Bipolar Types & Criteria',f:'What are the key epidemiology numbers for bipolar disorder?',b:'Lifetime prevalence is about <strong>4.4%</strong>. Average age of onset is <strong>18 years old</strong>. Bipolar I is roughly a 1:1 male-to-female ratio; Bipolar II is roughly 1:2 (more common in women). Common medical comorbidities: cardiovascular disease, metabolic disease, type 2 diabetes, and obesity.'},
+// ═══════ MODULE 7: MANIC SYMPTOMS & SPEECH ═══════
+{m:7,t:'Manic Symptoms & Speech',f:'What is "flight of ideas"?',b:'Quickly shifting from topic to topic, where each new topic is only loosely (tenuously) connected to the last — a classic manic speech pattern.'},
+{m:7,t:'Manic Symptoms & Speech',f:'What is "circumstantial speech"?',b:'Giving excessive, unnecessary detail before finally arriving at the actual point — the person eventually answers the question, just after a long detour.'},
+{m:7,t:'Manic Symptoms & Speech',f:'What are "clang associations"?',b:'Stringing words together because they rhyme or sound alike, rather than because they make logical sense — a sign that mania is worsening.'},
+{m:7,t:'Manic Symptoms & Speech',f:'What is "Delirious Mania" and why is it dangerous?',b:'A rare, dangerous form of mania combining rapid-onset delirium WITH mania (sometimes with psychosis), often with hyperactive catatonia. It requires urgent treatment — typically high-dose benzodiazepines and/or ECT — because untreated severe mania can lead to exhaustion, dehydration, and even death.'},
+{m:7,t:'Manic Symptoms & Speech',f:'Besides speech changes, what behaviors are common during acute mania?',b:'Indiscriminate gift-giving, poor business/financial decisions, sexual indiscretion, manipulative or profane/exploitative behavior toward others, and very little to no sleep for days — leading to exhaustion.'},
+// ═══════ MODULE 7: THEORY & RISK FACTORS ═══════
+{m:7,t:'Bipolar Theory & Risk Factors',f:'What is the genetic risk of bipolar disorder if you have a first-degree relative with it?',b:'First-degree relatives are 7-10 times more likely to develop bipolar disorder than the general population. If both parents have bipolar disorder, a child\'s risk can be as high as 50%. Identical twins can have up to 80% concordance.'},
+{m:7,t:'Bipolar Theory & Risk Factors',f:'What neurochemical changes are linked to the manic vs. depressive phases of bipolar disorder?',b:'Higher dopamine, norepinephrine, and glutamate activity is linked to manic phases. Lower levels of these same chemicals are linked to bipolar depression. GABA (a calming neurotransmitter) activity is blunted overall.'},
+{m:7,t:'Bipolar Theory & Risk Factors',f:'What is "social rhythm theory" and why does it matter for treatment?',b:'It proposes that disrupting sleep and daily routines (like shift work, travel, or all-nighters) can trigger a manic or depressive episode. This is the basis for Interpersonal and Social Rhythm Therapy (IPSRT), which helps stabilize routines to prevent relapse.'},
+{m:7,t:'Bipolar Theory & Risk Factors',f:'Why can bipolar disorder be tricky to diagnose across different cultures?',b:'Its features can overlap with other conditions, and how a person or family understands the CAUSE of the illness (spiritual/religious vs. biological) can significantly shape whether they engage with treatment.'},
+{m:7,t:'Bipolar Theory & Risk Factors',f:'What should a nurse know about bipolar disorder across the lifespan?',b:'More than 60% of adults with bipolar disorder had their first episode in childhood or adolescence. Comorbid ADHD occurs in roughly half to two-thirds of children with bipolar disorder, and pediatric presentations can look different from the classic adult picture (more irritability, less clear-cut euphoria).'},
+// ═══════ MODULE 7: BIPOLAR NURSING CARE ═══════
+{m:7,t:'Bipolar Nursing Care',f:'What is the #1 nursing priority during acute mania?',b:'Physiological safety — hydration, nutrition, sleep, and cardiac status. A person in true unchecked mania can exhaust themselves to the point of real physical danger.'},
+{m:7,t:'Bipolar Nursing Care',f:'What kind of environment and activities are best for a client in acute mania?',b:'A LOW-stimulation environment (dim lights, quiet, away from crowds), with structured, noncompetitive, or solitary activities like walking or drawing — competitive games can escalate agitation.'},
+{m:7,t:'Bipolar Nursing Care',f:'What communication approach works best with a manic client?',b:'Firm, calm, and consistent — short and simple explanations, avoiding power struggles or value judgments, and redirecting their energy into constructive activity.'},
+{m:7,t:'Bipolar Nursing Care',f:'How should a nurse handle nutrition for a client who won\'t sit still to eat during acute mania?',b:'Offer portable finger foods and high-calorie drinks the client can grab and go with, since they often won\'t sit down for a full meal.'},
+{m:7,t:'Bipolar Nursing Care',f:'Why does hygiene need extra nursing attention during acute mania?',b:'Poor judgment during mania can lead to flamboyant or inappropriate dress, and distractibility makes it hard to complete grooming tasks — the nurse may need to supervise clothing choices and give step-by-step reminders.'},
+{m:7,t:'Bipolar Nursing Care',f:'When are seclusion and restraint appropriate for a manic client?',b:'Only as a LAST RESORT, after less-restrictive measures (redirection, medication, a quiet environment) have failed.'},
+{m:7,t:'Bipolar Nursing Care',f:'Why is "self-care for nurses" specifically called out when caring for a manic client?',b:'A patient in acute mania can provoke intense, unpleasant emotions in staff through manipulation, testing limits, or open hostility. Clear, CONSISTENT limit-setting — achieved through real teamwork among all staff — is what actually keeps everyone safe.'},
+{m:7,t:'Bipolar Nursing Care',f:'What two screening tools help track where someone sits on the depression-mania continuum?',b:'The <strong>Mood Disorder Questionnaire (MDQ)</strong> and the <strong>Altman Self-Rating Mania Scale (ASRM)</strong>. Neither is diagnostic alone — they just help flag a possible issue for further evaluation.'},
+{m:7,t:'Bipolar Nursing Care',f:'What therapies are used in the continuation/maintenance phases after acute mania resolves?',b:'CBT, Interpersonal and Social Rhythm Therapy (IPSRT — stabilizes sleep/routines), and Family-Focused Therapy (FFT). The maintenance phase is generally lifelong, aiming to prevent future manic episodes.'},
+// ═══════ MODULE 7: LITHIUM ═══════
+{m:7,t:'Lithium',f:'What is the therapeutic (maintenance) range for lithium, and when should a level be drawn?',b:'0.6-1.2 mEq/L for maintenance (acute mania may target slightly higher, around 1-1.5 mEq/L). Draw the level as a TROUGH — in the morning, 10-12 hours after the last dose — for a consistent, accurate reading.'},
+{m:7,t:'Lithium',f:'What are the common (expected) side effects of lithium?',b:'Fine hand tremor, nausea, polyuria (increased urination), increased thirst, weight gain, and — less commonly known — acne and hair loss.'},
+{m:7,t:'Lithium',f:'What signs indicate lithium toxicity in the 1.5-2.0 mEq/L range?',b:'Confusion, sedation, poor coordination, coarse hand tremor, persistent GI upset, muscle hyperirritability, and EEG changes — one full step more dangerous than the common effects seen below 1.5.'},
+{m:7,t:'Lithium',f:'What signs indicate SEVERE lithium toxicity (2.0-2.5 mEq/L and above)?',b:'Ataxia, serious EEG changes, blurred vision, clonic movements, large output of dilute urine, tinnitus, seizures, severe hypotension, and progression to stupor, coma, and death (usually from pulmonary complications) above 2.5 mEq/L.'},
+{m:7,t:'Lithium',f:'Is there an antidote for lithium toxicity?',b:'No. Treatment means stopping the drug and hastening elimination — if the client is alert, this can include giving an emetic or gastric lavage, plus urea, mannitol, or aminophylline to speed excretion. Hemodialysis is used in severe cases.'},
+{m:7,t:'Lithium',f:'What key teaching points should a nurse give a client starting lithium?',b:'Take with food to reduce GI upset. Maintain CONSISTENT salt and fluid intake (dehydration concentrates lithium and raises toxicity risk). Avoid NSAIDs and diuretics. Get baseline + yearly kidney and thyroid function tests. Don\'t stop abruptly — taper gradually.'},
+{m:7,t:'Lithium',f:'Why do NSAIDs and diuretics raise the risk of lithium toxicity?',b:'They increase renal reabsorption of lithium (NSAIDs) or cause fluid/sodium loss (diuretics), both of which let lithium build up to dangerous levels in the blood.'},
+{m:7,t:'Lithium',f:'What long-term organ risks does lithium carry that require ongoing lab monitoring?',b:'Hypothyroidism/goiter and kidney dysfunction — this is why yearly thyroid and kidney function tests are part of routine lithium follow-up care.'},
+// ═══════ MODULE 7: MOOD STABILIZERS & ANTIPSYCHOTICS FOR BIPOLAR ═══════
+{m:7,t:'Mood Stabilizers for Bipolar',f:'Which anticonvulsant is first-line for acute mania, especially mixed or rapid-cycling presentations?',b:'Valproic acid. It requires monitoring liver function tests and platelet count due to risks of hepatotoxicity and thrombocytopenia.'},
+{m:7,t:'Mood Stabilizers for Bipolar',f:'Which anticonvulsant is first-line specifically for BIPOLAR DEPRESSION (not mania)?',b:'Lamotrigine — but it requires slow titration to reduce the risk of a serious skin reaction (Stevens-Johnson syndrome).'},
+{m:7,t:'Mood Stabilizers for Bipolar',f:'Which anticonvulsant is especially useful for manic episodes, particularly mixed presentations?',b:'Carbamazepine.'},
+{m:7,t:'Mood Stabilizers for Bipolar',f:'Which anxiolytics are commonly used short-term to calm severe agitation during acute mania?',b:'Clonazepam (Klonopin) and lorazepam (Ativan), usually alongside a mood stabilizer or antipsychotic.'},
+{m:7,t:'Mood Stabilizers for Bipolar',f:'What second-generation antipsychotics are used specifically for bipolar DEPRESSION?',b:'Quetiapine, the olanzapine/fluoxetine combination, or lurasidone — different from the SGAs used for acute mania.'},
+// ═══════ MODULE 7: SCHIZOPHRENIA SYMPTOM DIMENSIONS ═══════
+{m:7,t:'Schizophrenia Symptoms',f:'What are the 5 symptom domains of schizophrenia?',b:'Delusions, hallucinations, disorganized thoughts, disorganized/abnormal motor behavior (including catatonia), and negative symptoms.'},
+{m:7,t:'Schizophrenia Symptoms',f:'What\'s the difference between positive and negative symptoms of schizophrenia?',b:'<strong>Positive symptoms</strong> = the PRESENCE of something not normally there: hallucinations, delusions, paranoia, disorganized/bizarre thoughts or speech.<br><strong>Negative symptoms</strong> = the ABSENCE of something that should be there: flat affect, avolition, alogia, anhedonia, social withdrawal.'},
+{m:7,t:'Schizophrenia Symptoms',f:'How does earlier-onset schizophrenia (ages 18-25) differ in prognosis from later-onset (25-35)?',b:'Earlier onset (more common in men) = worse prognosis, more brain structural abnormality, more disabling negative symptoms. Later onset (more common in women) = generally better long-term outcomes.'},
+{m:7,t:'Schizophrenia Symptoms',f:'What physical health comorbidities are common with schizophrenia?',b:'Substance use disorders, other psychiatric disorders (anxiety, OCD, panic), cardiovascular disease, respiratory disease (including influenza/pneumonia), and metabolic syndrome.'},
+{m:7,t:'Schizophrenia Symptoms',f:'What is delusional disorder, and how is it different from schizophrenia?',b:'It involves NONBIZARRE delusions (beliefs that are believable and could theoretically happen) without the other features of schizophrenia like hallucinations or disorganized speech.'},
+{m:7,t:'Schizophrenia Symptoms',f:'What is brief psychotic disorder?',b:'A primary psychotic disorder with a SUDDEN onset of psychotic symptoms — often triggered by a major stressor — that resolves within a month, distinguishing it from schizophreniform disorder (which lasts longer) or schizophrenia itself.'},
+{m:7,t:'Schizophrenia Symptoms',f:'What is substance/medication-induced psychotic disorder?',b:'Psychotic symptoms (hallucinations, delusions) caused directly by ingesting a substance, or by withdrawing from one — always worth ruling out before assuming a primary psychiatric diagnosis like schizophrenia.'},
+{m:7,t:'Schizophrenia Symptoms',f:'Name 4 types of disorganized speech seen in schizophrenia, besides circumstantiality and tangentiality.',b:'<strong>Associative looseness</strong> — jumping between loosely related ideas with no clear connection.<br><strong>Word salad</strong> — a meaningless jumble of words with no logical connection at all.<br><strong>Neologisms</strong> — made-up words that have meaning only to the client.<br><strong>Echolalia</strong> — parroting back words or phrases the client just heard.'},
+{m:7,t:'Schizophrenia Symptoms',f:'What is schizophreniform disorder?',b:'A primary psychotic disorder with essential features identical to schizophrenia, but of SHORTER duration (schizophrenia itself requires at least 6 months of continuous signs).'},
+{m:7,t:'Schizophrenia Symptoms',f:'What is schizoaffective disorder?',b:'Psychotic symptoms similar to schizophrenia occurring alongside a mood episode (depressive or manic), without fully meeting criteria for either schizophrenia or a mood disorder alone.'},
+// ═══════ MODULE 7: SCHIZOPHRENIA THEORY & GENETICS ═══════
+{m:7,t:'Schizophrenia Theory',f:'What does current research say about the genetics of schizophrenia?',b:'Rather than one single gene, researchers have identified roughly EIGHT genetically distinct subtypes, involving networks of about 42 genes working together to produce specific symptom profiles.'},
+{m:7,t:'Schizophrenia Theory',f:'What is "synaptic pruning" and how does it relate to schizophrenia?',b:'It\'s the brain\'s normal process of eliminating unused neural connections during adolescence. Excessive synaptic pruning is a leading hypothesis for why cognitive symptoms of schizophrenia often emerge during the teen years.'},
+{m:7,t:'Schizophrenia Theory',f:'What brain structure changes are associated with schizophrenia?',b:'Enlarged ventricles and reduced gray/white matter, especially in the frontal lobes.'},
+{m:7,t:'Schizophrenia Theory',f:'What non-genetic (environmental) risk factors are linked to schizophrenia?',b:'Prenatal infection or poor nutrition, perinatal complications, urban upbringing, immigrant/refugee status, and early heavy use of cannabis, methamphetamine, or LSD — especially before age 21.'},
+// ═══════ MODULE 7: SCHIZOPHRENIA NURSING & COMMUNICATION ═══════
+{m:7,t:'Schizophrenia Communication',f:'A client reports hearing voices commenting on their actions. How should the nurse respond?',b:'Approach calmly without judgment, assess for command hallucinations (is the voice telling them to do something?), don\'t argue about whether the voices are real, and redirect toward a reality-based activity.'},
+{m:7,t:'Schizophrenia Communication',f:'What is a "command hallucination" and why is it a psychiatric emergency?',b:'A hallucination that instructs the person to do something, especially to harm themselves or someone else. It\'s an emergency because the nurse must immediately assess whether the client intends to act on it and whether they feel able to resist — safety measures need to happen right away.'},
+{m:7,t:'Schizophrenia Communication',f:'What is a nurse\'s "duty to warn" in relation to command hallucinations?',b:'If a client in the COMMUNITY reports a command hallucination instructing harm to a specific, identifiable person, the nurse has a legal/ethical duty to warn that potential victim or notify appropriate authorities. On an inpatient unit, close observation is the safety measure instead.'},
+{m:7,t:'Schizophrenia Communication',f:'How should a nurse respond to a client\'s delusions?',b:'Don\'t argue about or try to logically disprove the delusion\'s content — that just reinforces it. Instead, acknowledge the underlying FEELING with empathy, and redirect to concrete, reality-based activities like walking or exercise. Avoid touching the client, and use gestures carefully.'},
+{m:7,t:'Schizophrenia Communication',f:'What specific communication tactics help with a PARANOID client?',b:'Sit beside the client rather than face-to-face, avoid direct eye contact, use a calm matter-of-fact tone, and offer food/fluids in closed/sealed containers to ease suspicion about tampering. Never whisper or laugh where the client can\'t hear you.'},
+{m:7,t:'Schizophrenia Communication',f:'A client\'s speech is so disorganized the nurse can\'t follow it. What\'s the most therapeutic response?',b:'Acknowledge the NURSE\'S OWN difficulty following the conversation (not blaming the client), reflect the implied meaning where possible, and redirect to concrete, here-and-now topics.'},
+{m:7,t:'Schizophrenia Communication',f:'Why is "self-care for nurses" emphasized when caring for someone with schizophrenia?',b:'A person experiencing psychosis is often intensely anxious, distrustful, and lonely — and an extremely paranoid or hostile client can be frightening even to experienced staff. Peer supervision and support should always be available.'},
+// ═══════ MODULE 7: ANTIPSYCHOTICS, EPS & NMS ═══════
+{m:7,t:'Antipsychotics & EPS',f:'What is the core difference between first-generation (FGA) and second-generation (SGA) antipsychotics?',b:'FGAs primarily block dopamine and carry a HIGHER risk of EPS (movement side effects). SGAs block both dopamine and serotonin, treat negative symptoms better, and carry LOWER EPS risk — but a HIGHER risk of metabolic side effects (weight gain, diabetes).'},
+{m:7,t:'Antipsychotics & EPS',f:'What are the 4 types of EPS (extrapyramidal symptoms)?',b:'<strong>Acute dystonia</strong> (sudden muscle spasms, often neck/jaw — can include eyes rolling upward, called oculogyric crisis), <strong>pseudoparkinsonism</strong> (tremor, shuffling gait, rigidity), <strong>akathisia</strong> (internal restlessness, can\'t sit still), and <strong>tardive dyskinesia</strong> (involuntary tongue/face movements after long-term use).'},
+{m:7,t:'Antipsychotics & EPS',f:'How soon after starting an antipsychotic does acute dystonia typically appear, versus tardive dyskinesia?',b:'Acute dystonia: within hours to about 5 days of starting therapy — treated quickly with an IM/IV anticholinergic or antihistamine.<br>Tardive dyskinesia: only after MONTHS TO YEARS of long-term use, and is often IRREVERSIBLE even if the drug is stopped.'},
+{m:7,t:'Antipsychotics & EPS',f:'What is Neuroleptic Malignant Syndrome (NMS) and how is it recognized?',b:'A rare, life-threatening antipsychotic reaction: severe muscle rigidity, hyperpyrexia (very high fever), and autonomic instability (unstable BP/HR). It requires stopping the antipsychotic immediately and emergency treatment — it is NOT the same as EPS.'},
+{m:7,t:'Antipsychotics & EPS',f:'What is anticholinergic delirium, and what can trigger it?',b:'Agitation, pressured/incoherent speech, and hallucinations that occur when an antipsychotic is combined with another anticholinergic medication (like many OTC antihistamines) — the combined anticholinergic load overwhelms the patient.'},
+{m:7,t:'Antipsychotics & EPS',f:'Which antipsychotic requires regular blood monitoring due to a risk of fatal agranulocytosis?',b:'Clozapine — complete blood counts must be monitored regularly (before every new prescription refill) because of this rare but potentially fatal side effect.'},
+{m:7,t:'Antipsychotics & EPS',f:'What is the AIMS test used for?',b:'The Abnormal Involuntary Movement Scale — used periodically to screen for early signs of tardive dyskinesia, since catching it early gives the best chance of limiting its progression.'},
+{m:7,t:'Antipsychotics & EPS',f:'Besides EPS and NMS, what other adverse effects should a nurse monitor for with antipsychotics?',b:'Anticholinergic effects (dry mouth, blurred vision, constipation, urinary retention), metabolic syndrome (especially with SGAs), orthostatic hypotension, elevated prolactin, QT prolongation, and rare drug-induced liver problems (watch for jaundice, dark urine, pale stools).'},
+// ═══════ MODULE 7: PSYCHOSOCIAL THERAPIES & RECOVERY ═══════
+{m:7,t:'Schizophrenia Psychosocial Care',f:'What is PACT/ACT (Assertive Community Treatment)?',b:'Intensive, round-the-clock, team-based community support for schizophrenia that reduces hospital admissions by bringing services directly to the client.'},
+{m:7,t:'Schizophrenia Psychosocial Care',f:'What is "expressed emotion" and why does family psychoeducation target it?',b:'Expressed emotion refers to criticism, hostility, and overinvolvement within a family. High expressed emotion in the home raises relapse risk, so family psychoeducation aims to lower it, which lowers relapse rates.'},
+{m:7,t:'Schizophrenia Psychosocial Care',f:'What is RAISE, and when is it used?',b:'Recovery After an Initial Schizophrenia Episode — an early-intervention program used after a FIRST psychotic episode, combining medication, psychosocial therapy, case management, and supported education/employment.'},
+{m:7,t:'Schizophrenia Psychosocial Care',f:'What does Social Skills Training (SST) focus on?',b:'Improving social interactions, self/illness management skills, community participation, and workplace readiness for people with schizophrenia.'},
+{m:7,t:'Schizophrenia Psychosocial Care',f:'What are the 4 dimensions of the Recovery Model?',b:'Health, Home, Purpose, and Community — the model treats the client as an active partner, building on their strengths rather than focusing only on symptom management.'},
+// ═══════ MODULE 8: COGNITION & NCD CATEGORIES ═══════
+{m:8,t:'Cognition & NCD Categories',f:'What are the 6 cognitive domains that neurocognitive disorders are built around?',b:'Complex attention, executive functioning, learning and memory, language, perceptual-motor abilities, and social cognition. Every neurocognitive disorder involves decline in one or more of these.'},
+{m:8,t:'Cognition & NCD Categories',f:'What are the 3 main categories of neurocognitive disorders?',b:'<strong>Delirium</strong> — transient, caused by an underlying physiological disturbance.<br><strong>Mild neurocognitive disorder</strong> — functioning, but at a lower level than before.<br><strong>Major neurocognitive disorder (dementia)</strong> — almost all brain function affected.'},
+{m:8,t:'Cognition & NCD Categories',f:'What\'s the difference between Mild Cognitive Impairment (MCI) and Mild Neurocognitive Disorder?',b:'MCI: memory impairment is the MAIN symptom, and it does NOT interfere with ADLs or socialization — considered an intermediate stage between normal aging and more serious decline. Mild dementia is more severe: more than one domain is affected, AND it interferes with daily life.'},
+// ═══════ MODULE 8: DELIRIUM ═══════
+{m:8,t:'Delirium',f:'What are the 3 types of delirium?',b:'<strong>Hyperactive</strong> — restless, agitated, rapid mood swings.<br><strong>Hypoactive</strong> — reduced motor activity, sluggish, drowsy (the LEAST recognized type — often mistaken for depression or fatigue).<br><strong>Mixed</strong> — switches between the two.'},
+{m:8,t:'Delirium',f:'What does the MINDSPACES mnemonic help you remember?',b:'Risk factors for delirium: <strong>M</strong>edications, <strong>I</strong>nfection, <strong>N</strong>umber of comorbidities, <strong>D</strong>isorders of substance use, <strong>S</strong>urgery, <strong>P</strong>ain, <strong>A</strong>ge, <strong>C</strong>ognitive impairment, <strong>E</strong>motional illness, <strong>S</strong>leep disturbances.'},
+{m:8,t:'Delirium',f:'What\'s the difference between an illusion and a hallucination?',b:'An illusion is a MISINTERPRETATION of something real (e.g., mistaking a textured bedsheet for bugs) — it can be explained and clarified. A hallucination involves no real stimulus at all.'},
+{m:8,t:'Delirium',f:'What safety rule applies when a family member offers to sit with a delirious client overnight?',b:'The family member\'s presence for reorientation and comfort is welcome, but nursing STAFF remains responsible for the client\'s safety at all times — the family should never be given sole responsibility.'},
+{m:8,t:'Delirium',f:'What is the key difference in ONSET and CONSCIOUSNESS between delirium and dementia?',b:'Delirium: sudden onset (hours to days), fluctuating level of consciousness, and is typically REVERSIBLE once the cause is treated.<br>Dementia: gradual onset (months to years), stable level of consciousness, and is irreversible/progressive.'},
+{m:8,t:'Delirium',f:'How often should a client with delirium be mobilized, according to best-practice intervention guidance?',b:'2-4 times per day — early progressive mobility, along with sensory stimulation, pain control, adequate O2/hydration/nutrition, and attention to elimination and sleep.'},
+// ═══════ MODULE 8: ALZHEIMER'S DISEASE ═══════
+{m:8,t:'Alzheimer\'s Disease',f:'What are the "4 A\'s" of Alzheimer\'s disease?',b:'<strong>A</strong>mnesia (memory loss), <strong>A</strong>phasia (language difficulty), <strong>A</strong>praxia (loss of purposeful movement despite intact motor function), and <strong>A</strong>gnosia (inability to recognize familiar objects or people).'},
+{m:8,t:'Alzheimer\'s Disease',f:'What is confabulation, and is it the same as lying?',b:'Confabulation is the UNCONSCIOUS making up of stories to fill memory gaps and preserve self-esteem. It is NOT lying, because the client isn\'t aware they\'re fabricating the information.'},
+{m:8,t:'Alzheimer\'s Disease',f:'What is validation therapy, and how is it used with a client who insists a deceased relative is visiting?',b:'Validation therapy reflects the EMOTIONAL content behind a statement rather than correcting the facts. So instead of saying "your mother passed away," the nurse says something like "she sounds like she meant a lot to you — tell me about her," redirecting to a positive memory.'},
+{m:8,t:'Alzheimer\'s Disease',f:'What genetic factors raise Alzheimer\'s risk?',b:'The APOE e4 gene: one copy roughly triples risk, two copies raise it up to twelvefold (doesn\'t guarantee the disease). Early-onset AD (ages 30-60, only about 5% of cases) is linked to APP, PS-1, or PS-2 gene mutations, which cause a 95-100% chance of developing the disease.'},
+{m:8,t:'Alzheimer\'s Disease',f:'What are the age/gender risk statistics for Alzheimer\'s disease?',b:'Incidence doubles after age 65, and about two-thirds of people diagnosed with AD are women.'},
+{m:8,t:'Alzheimer\'s Disease',f:'What are the core pathological changes seen in Alzheimer\'s disease?',b:'Amyloid (senile) plaque formation, intracellular neurofibrillary tangles, synaptic deterioration, and neural cell death — plus cortical atrophy, hippocampal damage, and enlarged ventricles.'},
+{m:8,t:'Alzheimer\'s Disease',f:'Roughly describe the progression from Stage 1 through Stage 4 of Alzheimer\'s disease.',b:'<strong>Stage 1 (mild):</strong> mild forgetfulness, minimal functional impact.<br><strong>Stage 2 (moderate):</strong> confusion, memory gaps, self-care gaps, apraxia with dressing, labile mood.<br><strong>Stage 3 (moderate-severe):</strong> can\'t identify familiar people/objects (severe agnosia), needs step-by-step cueing, new incontinence.<br><strong>Stage 4 (late):</strong> loss of speech and ambulation, hyperorality.'},
+{m:8,t:'Alzheimer\'s Disease',f:'How do cholinesterase inhibitors (donepezil, rivastigmine, galantamine) work?',b:'They prevent the breakdown of acetylcholine, increasing its availability for memory and learning. They don\'t cure AD — they slow symptom progression for a limited time (roughly 3-6 months of benefit).'},
+{m:8,t:'Alzheimer\'s Disease',f:'How does memantine work, and when is it used?',b:'It blocks excess glutamate/calcium influx into neurons. Used for MODERATE-SEVERE AD, and can be combined with a cholinesterase inhibitor (the combo product is called Namzaric).'},
+{m:8,t:'Alzheimer\'s Disease',f:'What medications are used for coexisting depression in Alzheimer\'s disease?',b:'SSRIs (low side-effect profile, well tolerated), or trazodone/mirtazapine, which can also help with sleep and reduce agitation.'},
+{m:8,t:'Alzheimer\'s Disease',f:'What community supports should a nurse mention to a caregiver of someone with Alzheimer\'s?',b:'Adult day care centers, Meals on Wheels, home health services, transportation services, legal services, support groups, and respite/residential services.'},
+// ═══════ MODULE 8: SUD CONCEPTS ═══════
+{m:8,t:'SUD Concepts',f:'What is the difference between tolerance, cross-tolerance, and cross-dependence?',b:'<strong>Tolerance:</strong> needing more of the SAME substance for the same effect.<br><strong>Cross-tolerance:</strong> tolerance to one substance reduces sensitivity to a DIFFERENT but related substance.<br><strong>Cross-dependence:</strong> one substance can prevent withdrawal symptoms of another (this is the basis of methadone/buprenorphine maintenance).'},
+{m:8,t:'SUD Concepts',f:'How many DSM-5 criteria (out of 11 total) does a substance use disorder diagnosis require, and how is severity determined?',b:'At least 2 of the 11 criteria within 12 months. Severity scales with how many are met: 2-3 = mild, 4-5 = moderate, 6+ = severe.'},
+{m:8,t:'SUD Concepts',f:'What is codependency/enabling in the context of substance use disorder?',b:'A helping relationship where one person\'s behavior (like calling in excuses to an employer) allows another person\'s addictive behavior to continue without facing its natural consequences.'},
+{m:8,t:'SUD Concepts',f:'What medical risks come from IV drug use specifically (versus intranasal or smoking)?',b:'Higher rates of infection, venous sclerosis, and HIV/AIDS transmission. (Intranasal use risks sinusitis and a perforated nasal septum; smoking risks respiratory infections.)'},
+{m:8,t:'SUD Concepts',f:'What substance-related risks are specific to pregnancy?',b:'Alcohol is the most toxic teratogen (fetal alcohol syndrome). Nicotine raises risk of low birth weight and developmental issues. Opioids risk intrauterine/newborn death and neonatal abstinence syndrome in the infant after birth.'},
+{m:8,t:'SUD Concepts',f:'What health risks come from anabolic-androgenic steroid use?',b:'Liver damage, renal failure, heart attack, serious depression (especially during withdrawal), infertility, altered secondary sex characteristics, growth stunting, and paranoia.'},
+// ═══════ MODULE 8: ALCOHOL & CNS DEPRESSANTS ═══════
+{m:8,t:'Alcohol & CNS Depressants',f:'Why are alcohol, benzodiazepines, and barbiturates all considered dangerous to withdraw from?',b:'They are all CNS depressants and are cross-tolerant with each other, meaning withdrawal from any of them can follow a similar — and potentially deadly — pattern.'},
+{m:8,t:'Alcohol & CNS Depressants',f:'When do alcohol withdrawal SEIZURES typically occur, relative to the last drink?',b:'Within the first 48 hours — often BEFORE delirium tremens has even developed, which is why early recognition and benzodiazepine treatment matters.'},
+{m:8,t:'Alcohol & CNS Depressants',f:'When does Delirium Tremens (DTs) typically peak, and how serious is it?',b:'Typically peaks 48-72 hours after the last drink and can last 2-5 days — it is a true medical emergency that can be fatal even with treatment.'},
+{m:8,t:'Alcohol & CNS Depressants',f:'What is CIWA-Ar used for?',b:'The Clinical Institute Withdrawal Assessment for Alcohol-Revised scale — guides symptom-triggered benzodiazepine dosing during alcohol withdrawal.'},
+{m:8,t:'Alcohol & CNS Depressants',f:'What three medications support long-term abstinence maintenance in alcohol use disorder, and how does each work?',b:'<strong>Disulfiram</strong> — aversion therapy (causes a severe reaction if alcohol is consumed).<br><strong>Naltrexone</strong> — blocks the pleasurable/rewarding effects of alcohol.<br><strong>Acamprosate</strong> — reduces the unpleasant effects of abstinence.'},
+{m:8,t:'Alcohol & CNS Depressants',f:'Why must thiamine be given BEFORE glucose in a malnourished client with chronic alcohol use?',b:'To prevent Wernicke\'s encephalopathy — giving glucose first can deplete remaining thiamine stores and trigger this complication, which presents with ataxia, nystagmus (eye movement abnormality), and confusion.'},
+{m:8,t:'Alcohol & CNS Depressants',f:'What is Wernicke\'s encephalopathy, and what happens if it\'s not treated?',b:'A thiamine-deficiency emergency causing ataxia, nystagmus, and confusion in chronic alcohol users. If untreated, it can progress to the irreversible Korsakoff syndrome (severe, permanent memory impairment).'},
+// ═══════ MODULE 8: OPIOIDS ═══════
+{m:8,t:'Opioids',f:'What is the classic opioid overdose triad?',b:'Pinpoint pupils, respiratory depression, and decreased level of consciousness.'},
+{m:8,t:'Opioids',f:'What medications treat opioid overdose, and how do naloxone and nalmefene differ?',b:'<strong>Naloxone (Narcan)</strong> — first choice, short-acting, may need repeat dosing.<br><strong>Nalmefene (Revex)</strong> — an alternative with a LONGER half-life, but it also prolongs withdrawal symptoms.'},
+{m:8,t:'Opioids',f:'Is opioid withdrawal life-threatening in the same way alcohol withdrawal can be?',b:'No — opioid withdrawal is very uncomfortable (muscle aches, GI cramping, insomnia) but NOT life-threatening, unlike severe alcohol or benzodiazepine withdrawal.'},
+{m:8,t:'Opioids',f:'Compare methadone and buprenorphine/naloxone (Suboxone) for opioid maintenance treatment.',b:'<strong>Methadone</strong> — a full opioid agonist, requires DAILY dispensing through a SAMHSA-certified opioid treatment program.<br><strong>Buprenorphine/naloxone</strong> — a partial agonist with a ceiling effect (lower overdose risk), can be prescribed by a certified primary care provider with take-home doses.'},
+{m:8,t:'Opioids',f:'What is Lucemyra, and how is it different from methadone/buprenorphine?',b:'Lucemyra is a non-opioid (alpha-2 agonist) medication approved specifically to ease the severity of opioid withdrawal symptoms — unlike methadone/buprenorphine, it is not itself an opioid.'},
+{m:8,t:'Opioids',f:'What does clonidine do for opioid withdrawal, and what does it NOT do?',b:'It reduces the autonomic symptoms of withdrawal (sweating, tachycardia) but does NOT reduce cravings the way methadone or buprenorphine do.'},
+// ═══════ MODULE 8: STIMULANTS & HALLUCINOGENS ═══════
+{m:8,t:'Stimulants & Hallucinogens',f:'How quickly does smoked cocaine/crack take effect, and how long does the high last?',b:'Effect within 4-6 seconds; the high lasts only 5-7 minutes — this very short duration is exactly what drives repeated, rapid re-use.'},
+{m:8,t:'Stimulants & Hallucinogens',f:'What does chronic methamphetamine use cause?',b:'It is neurotoxic, can mimic schizophrenia-like psychosis, and causes "meth mouth" — cracked, decayed teeth.'},
+{m:8,t:'Stimulants & Hallucinogens',f:'What are GHB and Rohypnol, and why are they dangerous?',b:'Both act like CNS depressants, causing sedation and amnesia — both have been associated with facilitating sexual assault due to their incapacitating effects (sometimes called "date rape" drugs).'},
+{m:8,t:'Stimulants & Hallucinogens',f:'What are "bath salts," really?',b:'Synthetic cathinones — human-made stimulant-type drugs classified as "new psychoactive substances," unrelated to actual bathing products.'},
+{m:8,t:'Stimulants & Hallucinogens',f:'Why are inhalants (spray paint, glue, lighter fluid) so dangerous?',b:'They can starve the body of oxygen and cause sudden death from cardiac arrhythmia — even a single use can be fatal ("sudden sniffing death").'},
+{m:8,t:'Stimulants & Hallucinogens',f:'What medications help with nicotine cessation?',b:'Varenicline and bupropion.'},
+// ═══════ MODULE 8: RECOVERY & ETHICS ═══════
+{m:8,t:'Recovery & Ethics',f:'What percentage of nurses in the U.S. are estimated to have a substance use disorder, and why does this matter ethically?',b:'Roughly 10-20%. This is why nurses have an ethical obligation under the ANA Code of Ethics to report a SUSPECTED impaired colleague — patient safety always comes first.'},
+{m:8,t:'Recovery & Ethics',f:'What is an Alternative-to-Discipline (ATD) program?',b:'A program that supports treatment for impaired nurses rather than automatic termination, recognizing substance use disorder as a treatable health condition among healthcare professionals.'},
+{m:8,t:'Recovery & Ethics',f:'What is harm reduction, as a philosophy of substance use treatment?',b:'An approach that meets people where they are, aiming to reduce the negative consequences of substance use (like needle-exchange programs) rather than requiring total abstinence as the only acceptable goal.'},
+// ═══════ MODULE 9: ANOREXIA, BULIMIA & BED ═══════
+{m:9,t:'Anorexia, Bulimia & BED',f:'What is the core diagnostic difference between anorexia nervosa and bulimia nervosa?',b:'<strong>Anorexia nervosa (AN):</strong> restriction of intake leading to significantly LOW body weight (under 85% of expected), with intense fear of gaining weight.<br><strong>Bulimia nervosa (BN):</strong> binge eating + compensatory behaviors (vomiting, laxatives, excessive exercise), usually with NORMAL or slightly higher body weight.'},
+{m:9,t:'Anorexia, Bulimia & BED',f:'What is Binge Eating Disorder (BED), and how is it different from bulimia?',b:'Recurrent binge eating WITHOUT the compensatory behaviors (no purging, no excessive exercise) seen in bulimia. BED clients are typically overweight/obese, unlike bulimia\'s typical normal-weight presentation.'},
+{m:9,t:'Anorexia, Bulimia & BED',f:'What does the SCOFF questionnaire screen for, and what score suggests a problem?',b:'A quick eating disorder screening tool: <strong>S</strong>ick (make yourself sick from feeling too full?), <strong>C</strong>ontrol (fear of losing control over eating?), <strong>O</strong>ne stone (lost more than 14 lbs in 3 months?), <strong>F</strong>at (feel fat when others say you\'re thin?), <strong>F</strong>ood (does food dominate your life?). 2 or more "yes" answers suggests the presence of an eating disorder.'},
+{m:9,t:'Anorexia, Bulimia & BED',f:'What is Russell\'s sign, and what causes it?',b:'Calluses or scarring on the back of the hand/knuckles, caused by repeated friction against the teeth during self-induced vomiting — a classic physical exam finding in bulimia nervosa.'},
+{m:9,t:'Anorexia, Bulimia & BED',f:'What physical findings, besides Russell\'s sign, are common in bulimia nervosa?',b:'Dental enamel erosion (from repeated acid exposure) and parotid gland enlargement — both from repeated self-induced vomiting.'},
+{m:9,t:'Anorexia, Bulimia & BED',f:'What physical finding is specific to prolonged starvation in anorexia nervosa?',b:'Lanugo — fine, downy hair growth on the face and body, which develops as the body tries to compensate for lost insulation once fat stores are depleted.'},
+{m:9,t:'Anorexia, Bulimia & BED',f:'Name the 5 cognitive distortions commonly seen in eating disorders.',b:'<strong>Overgeneralization</strong> ("He didn\'t ask me out — I must be fat"), <strong>all-or-nothing thinking</strong> ("One dessert and I\'ll gain 50 pounds"), <strong>catastrophizing</strong> ("If I gain weight, my life is ruined"), <strong>personalization</strong> ("Everyone is watching me eat"), and <strong>emotional reasoning</strong> ("I feel fat, so I must be fat").'},
+{m:9,t:'Anorexia, Bulimia & BED',f:'What is refeeding syndrome, and why is it dangerous?',b:'A potentially fatal complication when a severely malnourished patient is fed too quickly. The body shifts from a catabolic to an anabolic state, causing a dangerous CRASH in phosphorus, potassium, and magnesium — which can trigger heart failure or respiratory failure. Prevention: start nutrition SLOWLY.'},
+{m:9,t:'Anorexia, Bulimia & BED',f:'What electrolyte imbalance should a nurse expect from repeated purging behavior, and why?',b:'Hypokalemia — vomiting and laxative use directly strip potassium from the body, which can show up on ECG as flattened T waves and a U wave.'},
+{m:9,t:'Anorexia, Bulimia & BED',f:'What are the key prevalence statistics for eating disorders?',b:'AN: about 0.6% lifetime prevalence, 3x higher in females. BN: 5x higher in females, 1.0% lifetime. BED: 1.2% past-year prevalence, with 18.5% of those having severe impairment. Eating disorders are the 3rd most common chronic illness among adolescents.'},
+{m:9,t:'Anorexia, Bulimia & BED',f:'Which psychiatric condition has the HIGHEST comorbidity with eating disorders?',b:'Anxiety disorders. Major depressive disorder/dysthymia (50-75%) and a history of sexual abuse (20-50%) are also common comorbid findings.'},
+{m:9,t:'Anorexia, Bulimia & BED',f:'What genetic finding is linked to anorexia nervosa?',b:'A large-scale international genome study found AN is associated with genetic anomalies on chromosome 12. Female relatives of someone with AN are also more likely to develop AN or BN themselves.'},
+// ═══════ MODULE 9: EATING DISORDER TREATMENT ═══════
+{m:9,t:'Eating Disorder Treatment',f:'What common bias should nurses recognize and guard against when caring for eating disorder clients?',b:'Viewing an eating disorder as "trivial" compared to conditions like schizophrenia, or believing the restricting/bingeing/purging is simply a choice — this bias can lead to unintentionally blaming the patient rather than treating the illness.'},
+{m:9,t:'Eating Disorder Treatment',f:'What vital sign findings would prompt hospital admission for an eating disorder client?',b:'Weight loss over 30% in 6 months, HR under 40 bpm, systolic BP under 70 mmHg, severe hypothermia (under 96.8°F), hypokalemia under 3 mEq/L, or suicidal/self-harm behavior.'},
+{m:9,t:'Eating Disorder Treatment',f:'What specific nutritional rehabilitation targets are appropriate for a client with anorexia nervosa?',b:'Consuming 75% of three meals per day plus two snacks, working toward 85-90% of ideal body weight.'},
+{m:9,t:'Eating Disorder Treatment',f:'What key nursing interventions prevent water-loading and purging during inpatient AN/BN care?',b:'Weigh at the SAME time daily, in the SAME attire (prevents water-loading). Observe the client DURING and for 1-2 hours AFTER meals (prevents purging or hiding food). Use a fixed 30-minute meal time limit to model normal eating.'},
+{m:9,t:'Eating Disorder Treatment',f:'Name the main psychotherapy approaches used for eating disorders.',b:'CBT/CBT-E, DBT (especially for BN/BED), Interpersonal Psychotherapy (IPT), MANTRA (Maudsley Approach for adults with AN), SSCM (Specialist Supportive Clinical Management), and Family-Based Therapy (FBT — best evidence for adolescents with AN).'},
+{m:9,t:'Eating Disorder Treatment',f:'What makes Family-Based Therapy (FBT) different from SSCM?',b:'FBT actively structures PARENTAL involvement in supporting weight restoration at home (best evidence for adolescents). SSCM provides education and support while letting the PATIENT choose additional treatment components independently.'},
+{m:9,t:'Eating Disorder Treatment',f:'What medications are used for eating disorders, and what are they each approved for?',b:'<strong>Fluoxetine</strong> — FDA-approved for bulimia (reduces binge/purge); also used in AN once weight-stabilized. <strong>Olanzapine</strong> — helps with weight gain/obsessive thinking in AN. <strong>Lisdexamfetamine (Vyvanse)</strong> — approved for moderate-severe BED. <strong>Topiramate</strong> — used for BED and BN. <strong>Dasotraline</strong> — investigational for BED.'},
+// ═══════ MODULE 9: CHILD/ADOLESCENT RISK & NEURODEVELOPMENTAL DISORDERS ═══════
+{m:9,t:'Child/Adolescent Disorders',f:'What must be true for an ADHD diagnosis, in terms of age and setting?',b:'Symptoms must be present BEFORE age 12, and occur in MORE THAN ONE setting (e.g., both home and school) — not just one.'},
+{m:9,t:'Child/Adolescent Disorders',f:'What is "stimming" in autism spectrum disorder?',b:'Repetitive self-stimulating behaviors like hand-flapping or rocking — a core ASD feature, alongside strict adherence to routines and reduced eye contact/social reciprocity.'},
+{m:9,t:'Child/Adolescent Disorders',f:'What is Disruptive Mood Dysregulation Disorder (DMDD), and why was it created?',b:'Severe, disproportionate temper outbursts (3+ times weekly, in 2+ settings) with persistent irritability BETWEEN outbursts, with onset between ages 6-18 (never before age 6). It was created specifically to reduce over-diagnosis of pediatric BIPOLAR disorder in kids without a true manic episode.'},
+{m:9,t:'Child/Adolescent Disorders',f:'What is the single most reliable feature distinguishing Conduct Disorder from Oppositional Defiant Disorder?',b:'A genuine LACK OF REMORSE. Conduct disorder involves aggression to people/animals, property destruction, theft, and serious rule violations — combined with real lack of remorse. ODD involves defiance/limit-testing WITHOUT violating others\' basic rights.'},
+{m:9,t:'Child/Adolescent Disorders',f:'What is Reactive Attachment Disorder (RAD), and what history is required to diagnose it?',b:'Inhibited, emotionally withdrawn behavior toward caregivers with minimal positive affect and no preference for a specific attachment figure. It REQUIRES a documented history of grossly inadequate care (neglect or frequent caregiver changes) — the history is part of the diagnostic criteria, not just the behavior alone.'},
+{m:9,t:'Child/Adolescent Disorders',f:'What is Separation Anxiety Disorder, and what makes it unique among anxiety disorders?',b:'Developmentally inappropriate, excessive anxiety about separation from an attachment figure, which can progress to school refusal. It\'s considered the ONLY anxiety disorder unique to childhood.'},
+{m:9,t:'Child/Adolescent Disorders',f:'What are common risk factors for developing an eating disorder related to occupation/activity?',b:'Female athletes in running, gymnastics, or ballet, and male bodybuilders or wrestlers — sports/activities where thinness or a specific body type is emphasized.'},
+// ═══════ MODULE 9: PEDIATRIC TREATMENT & MEDICATIONS ═══════
+{m:9,t:'Pediatric Treatment',f:'What is the correct ORDER of least-restrictive interventions for a disruptive hospitalized child?',b:'Verbal de-escalation → distraction → time-out → quiet room → seclusion/restraint (always the last resort).'},
+{m:9,t:'Pediatric Treatment',f:'What timing rule applies to the LAST daily dose of a stimulant medication like methylphenidate?',b:'Give it before 4 PM to help prevent medication-induced insomnia — stimulants given too late in the day commonly disrupt sleep.'},
+{m:9,t:'Pediatric Treatment',f:'What is a "drug holiday," and why might it be used with stimulant medication for ADHD?',b:'A planned break from the medication (often on weekends or school breaks) used to help offset growth suppression, a recognized long-term risk of stimulant use in children.'},
+{m:9,t:'Pediatric Treatment',f:'What teaching point is essential when discontinuing guanfacine in a child with ADHD?',b:'It must be tapered GRADUALLY — abrupt discontinuation can cause rebound hypertension.'},
+{m:9,t:'Pediatric Treatment',f:'What is the most important safety teaching point for a family whose child is starting an SSRI for anxiety or depression?',b:'SSRIs carry a black box warning for increased suicidal ideation risk in children and adolescents — this requires close monitoring, especially early in treatment.'},
+{m:9,t:'Pediatric Treatment',f:'What positive reinforcement principle should nurses teach parents for managing disruptive child behavior?',b:'Positive reinforcement is generally more effective than negative approaches or punishment for shaping behavior in children.'},
+// ═══════ DRUG GUIDE: MODULE 7 ═══════
+{m:7,t:'Drug Guide',f:'💊 Lithium — class, use, and key monitoring?',b:'<strong>Class:</strong> Mood stabilizer (first-line for bipolar disorder)<br><strong>Used for:</strong> Acute mania and long-term maintenance to prevent relapse<br><strong>How it works:</strong> Not fully understood, but it stabilizes neurotransmitter activity (dopamine/norepinephrine/glutamate) linked to mood episodes<br><strong>Nursing pearl:</strong> Draw trough levels 10-12 hrs after last dose; therapeutic range 0.6-1.2 mEq/L maintenance<br><strong>Watch for:</strong> Toxicity above 1.5 mEq/L — tremor, confusion, ataxia progressing to seizures/coma above 2.5. No antidote; requires hydration and possibly dialysis.'},
+{m:7,t:'Drug Guide',f:'💊 Valproic Acid (Depakote) — class, use, and key monitoring?',b:'<strong>Class:</strong> Anticonvulsant / mood stabilizer<br><strong>Used for:</strong> First-line for acute mania, especially mixed or rapid-cycling presentations<br><strong>How it works:</strong> Increases GABA activity, calming excessive neuronal firing linked to mania<br><strong>Nursing pearl:</strong> Monitor liver function tests and platelet count regularly<br><strong>Watch for:</strong> Hepatotoxicity, thrombocytopenia, and it\'s teratogenic (avoid in pregnancy)'},
+{m:7,t:'Drug Guide',f:'💊 Lamotrigine (Lamictal) — class, use, and key monitoring?',b:'<strong>Class:</strong> Anticonvulsant / mood stabilizer<br><strong>Used for:</strong> First-line specifically for BIPOLAR DEPRESSION (not acute mania)<br><strong>How it works:</strong> Stabilizes neuronal membranes, reducing excessive excitatory neurotransmission<br><strong>Nursing pearl:</strong> Must be titrated up VERY slowly over weeks<br><strong>Watch for:</strong> Stevens-Johnson syndrome (a severe, potentially life-threatening skin reaction) if the dose is increased too quickly'},
+{m:7,t:'Drug Guide',f:'💊 Carbamazepine (Tegretol) — class, use, and key monitoring?',b:'<strong>Class:</strong> Anticonvulsant / mood stabilizer<br><strong>Used for:</strong> Acute mania, especially mixed episodes<br><strong>How it works:</strong> Stabilizes overactive neuronal firing similarly to other anticonvulsants used for mood stabilization<br><strong>Nursing pearl:</strong> Monitor CBC and liver function<br><strong>Watch for:</strong> Bone marrow suppression (agranulocytosis), many drug interactions due to liver enzyme induction'},
+{m:7,t:'Drug Guide',f:'💊 Clonazepam / Lorazepam — class, use, and key monitoring?',b:'<strong>Class:</strong> Benzodiazepine (anxiolytic)<br><strong>Used for:</strong> Short-term adjunct to calm severe agitation during acute mania<br><strong>How it works:</strong> Enhances GABA activity, producing a calming, sedating effect<br><strong>Nursing pearl:</strong> Used short-term only alongside a mood stabilizer or antipsychotic, not as standalone long-term therapy<br><strong>Watch for:</strong> Sedation, risk of dependence with prolonged use, respiratory depression if combined with other CNS depressants'},
+{m:7,t:'Drug Guide',f:'💊 Second-Generation Antipsychotics for Bipolar Depression (quetiapine, olanzapine/fluoxetine, lurasidone) — key point?',b:'<strong>Class:</strong> Second-generation antipsychotic<br><strong>Used for:</strong> Specifically for BIPOLAR DEPRESSION, distinct from the SGAs used for acute mania<br><strong>How it works:</strong> Blocks dopamine and serotonin receptors, but at doses/profiles shown effective for the depressive pole specifically<br><strong>Nursing pearl:</strong> Don\'t confuse these with the antipsychotics chosen for acute mania — the depression-specific agents are a distinct list<br><strong>Watch for:</strong> Metabolic side effects (weight gain, hyperglycemia) common to SGAs overall'},
+{m:7,t:'Drug Guide',f:'💊 Clozapine — class, use, and the ONE thing you must never forget?',b:'<strong>Class:</strong> Second-generation antipsychotic (reserved for treatment-resistant cases)<br><strong>Used for:</strong> Treatment-resistant schizophrenia<br><strong>How it works:</strong> Blocks dopamine/serotonin receptors, effective when other antipsychotics have failed<br><strong>Nursing pearl:</strong> Requires regular CBC monitoring BEFORE every prescription refill<br><strong>Watch for:</strong> Fatal agranulocytosis (dangerously low white blood cell count) — this is the single most important safety point for this drug'},
+{m:7,t:'Drug Guide',f:'💊 Benztropine / Diphenhydramine (for EPS) — class, use, and key point?',b:'<strong>Class:</strong> Anticholinergic / antihistamine<br><strong>Used for:</strong> Treating acute dystonia and other EPS from antipsychotic medications<br><strong>How it works:</strong> Restores the dopamine-acetylcholine balance disrupted by antipsychotic dopamine blockade, relieving the muscle spasm/rigidity<br><strong>Nursing pearl:</strong> Given IM/IV for rapid relief of acute dystonia, often within minutes<br><strong>Watch for:</strong> Combining with an antipsychotic can contribute to anticholinergic delirium if overused'},
+// ═══════ DRUG GUIDE: MODULE 8 ═══════
+{m:8,t:'Drug Guide',f:'💊 Donepezil / Rivastigmine / Galantamine — class, use, and key monitoring?',b:'<strong>Class:</strong> Cholinesterase inhibitors<br><strong>Used for:</strong> Mild-to-moderate Alzheimer\'s disease<br><strong>How it works:</strong> Prevents the breakdown of acetylcholine, increasing its availability for memory and learning<br><strong>Nursing pearl:</strong> Slows progression for a limited time (roughly 3-6 months) — does NOT cure or stop the disease<br><strong>Watch for:</strong> GI side effects (nausea, vomiting, diarrhea)'},
+{m:8,t:'Drug Guide',f:'💊 Memantine (Namenda) — class, use, and key monitoring?',b:'<strong>Class:</strong> NMDA receptor antagonist<br><strong>Used for:</strong> Moderate-to-severe Alzheimer\'s disease<br><strong>How it works:</strong> Blocks excess glutamate/calcium influx into neurons, which can otherwise damage brain cells<br><strong>Nursing pearl:</strong> Can safely be combined with a cholinesterase inhibitor (combo product: Namzaric)<br><strong>Watch for:</strong> Dizziness, headache — generally well tolerated'},
+{m:8,t:'Drug Guide',f:'💊 Disulfiram (Antabuse) — class, use, and key teaching point?',b:'<strong>Class:</strong> Alcohol abstinence maintenance medication (aversion therapy)<br><strong>Used for:</strong> Long-term abstinence support in alcohol use disorder<br><strong>How it works:</strong> Blocks alcohol metabolism, causing a severe, unpleasant reaction (flushing, nausea, palpitations) if alcohol is consumed<br><strong>Nursing pearl:</strong> Client must avoid ALL alcohol sources — including hidden ones like mouthwash and cough syrup<br><strong>Watch for:</strong> A severe reaction with ANY alcohol exposure, even small hidden amounts'},
+{m:8,t:'Drug Guide',f:'💊 Naltrexone — class, use, and key monitoring?',b:'<strong>Class:</strong> Opioid antagonist<br><strong>Used for:</strong> Long-term abstinence maintenance in BOTH alcohol use disorder and opioid use disorder<br><strong>How it works:</strong> Blocks the pleasurable/rewarding effects of alcohol and opioids at the receptor level<br><strong>Nursing pearl:</strong> Client must be opioid-free for 7-10 days before starting, to avoid precipitating withdrawal<br><strong>Watch for:</strong> Precipitated withdrawal if opioids are still in the system; liver function monitoring needed'},
+{m:8,t:'Drug Guide',f:'💊 Acamprosate (Campral) — class, use, and key monitoring?',b:'<strong>Class:</strong> Alcohol abstinence maintenance medication<br><strong>Used for:</strong> Long-term abstinence support in alcohol use disorder<br><strong>How it works:</strong> Reduces the unpleasant physical/emotional effects of abstinence by restoring GABA-glutamate balance<br><strong>Nursing pearl:</strong> Does not treat acute withdrawal — this is a maintenance medication only<br><strong>Watch for:</strong> Diarrhea; requires dose adjustment in renal impairment'},
+{m:8,t:'Drug Guide',f:'💊 Naloxone (Narcan) — class, use, and key monitoring?',b:'<strong>Class:</strong> Opioid antagonist (emergency reversal agent)<br><strong>Used for:</strong> Reversing acute opioid overdose<br><strong>How it works:</strong> Rapidly displaces opioids from their receptors, reversing respiratory depression<br><strong>Nursing pearl:</strong> Short-acting — repeat dosing is often needed since the opioid may outlast a single dose<br><strong>Watch for:</strong> Precipitated acute withdrawal symptoms once administered'},
+{m:8,t:'Drug Guide',f:'💊 Methadone — class, use, and key monitoring?',b:'<strong>Class:</strong> Full opioid agonist (maintenance therapy)<br><strong>Used for:</strong> Long-term opioid use disorder maintenance treatment<br><strong>How it works:</strong> Occupies opioid receptors long-acting, preventing withdrawal and cravings without producing the same euphoria as misused opioids<br><strong>Nursing pearl:</strong> Requires DAILY dispensing through a SAMHSA-certified opioid treatment program<br><strong>Watch for:</strong> QT prolongation, respiratory depression, especially early in treatment or if combined with other CNS depressants'},
+{m:8,t:'Drug Guide',f:'💊 Buprenorphine/Naloxone (Suboxone) — class, use, and key monitoring?',b:'<strong>Class:</strong> Partial opioid agonist + opioid antagonist combination<br><strong>Used for:</strong> Opioid use disorder maintenance treatment<br><strong>How it works:</strong> The partial agonist has a ceiling effect (lower overdose risk); the naloxone component only activates if misused via injection, deterring IV abuse<br><strong>Nursing pearl:</strong> Can be prescribed by a certified primary care provider with take-home doses, unlike methadone<br><strong>Watch for:</strong> Precipitated withdrawal if started too soon after last opioid use'},
+{m:8,t:'Drug Guide',f:'💊 Clonidine — class, use, and key monitoring?',b:'<strong>Class:</strong> Alpha-2 adrenergic agonist<br><strong>Used for:</strong> Reducing the autonomic symptoms of opioid withdrawal (sweating, tachycardia, hypertension)<br><strong>How it works:</strong> Reduces sympathetic nervous system outflow, calming the "fight-or-flight" symptoms of withdrawal<br><strong>Nursing pearl:</strong> Does NOT reduce cravings — it only manages the physical autonomic symptoms<br><strong>Watch for:</strong> Hypotension, sedation'},
+{m:8,t:'Drug Guide',f:'💊 Lucemyra (lofexidine) — class, use, and key monitoring?',b:'<strong>Class:</strong> Non-opioid alpha-2 adrenergic agonist<br><strong>Used for:</strong> Easing the severity of opioid withdrawal symptoms<br><strong>How it works:</strong> Similar mechanism to clonidine — reduces sympathetic outflow to calm withdrawal-related autonomic symptoms<br><strong>Nursing pearl:</strong> An option for withdrawal management without using an opioid-based medication<br><strong>Watch for:</strong> Hypotension, bradycardia'},
+{m:8,t:'Drug Guide',f:'💊 Varenicline / Bupropion — class, use, and key monitoring?',b:'<strong>Class:</strong> Smoking cessation aids<br><strong>Used for:</strong> Nicotine use disorder / smoking cessation<br><strong>How it works:</strong> Varenicline partially stimulates nicotine receptors while blocking full nicotine binding; bupropion affects dopamine/norepinephrine reuptake to reduce cravings<br><strong>Nursing pearl:</strong> Both can be started while the client is still smoking, with a target quit date set after starting<br><strong>Watch for:</strong> Mood changes; bupropion lowers seizure threshold'},
+// ═══════ DRUG GUIDE: MODULE 9 ═══════
+{m:9,t:'Drug Guide',f:'💊 Fluoxetine — class, use, and key monitoring for eating disorders?',b:'<strong>Class:</strong> SSRI (selective serotonin reuptake inhibitor)<br><strong>Used for:</strong> FDA-approved for bulimia nervosa (reduces binge/purge behavior); also used in AN once weight-stabilized for comorbid depression/OCD<br><strong>How it works:</strong> Increases serotonin availability, which helps regulate mood and reduce the compulsive binge-purge cycle<br><strong>Nursing pearl:</strong> Effects on binge/purge frequency may take several weeks<br><strong>Watch for:</strong> Black box warning for increased suicidal ideation in children/adolescents'},
+{m:9,t:'Drug Guide',f:'💊 Olanzapine — class, use, and key monitoring for eating disorders?',b:'<strong>Class:</strong> Second-generation antipsychotic<br><strong>Used for:</strong> Anorexia nervosa — helps with weight gain and reduces obsessive thinking about food/body image<br><strong>How it works:</strong> Blocks dopamine/serotonin receptors; weight gain is a common side effect that is therapeutically useful in this specific population<br><strong>Nursing pearl:</strong> Monitor cardiac status given AN clients\' baseline risk<br><strong>Watch for:</strong> Cardiac safety concerns, metabolic side effects'},
+{m:9,t:'Drug Guide',f:'💊 Lisdexamfetamine (Vyvanse) — class, use, and key monitoring?',b:'<strong>Class:</strong> Stimulant (also FDA-approved for ADHD)<br><strong>Used for:</strong> FDA-approved for moderate-to-severe Binge Eating Disorder<br><strong>How it works:</strong> Increases dopamine/norepinephrine activity, which is thought to help control binge urges<br><strong>Nursing pearl:</strong> Should be combined with psychotherapy, not used as a standalone treatment<br><strong>Watch for:</strong> Misuse/diversion potential, appetite suppression, insomnia'},
+{m:9,t:'Drug Guide',f:'💊 Topiramate — class, use, and key monitoring?',b:'<strong>Class:</strong> Anticonvulsant<br><strong>Used for:</strong> Binge Eating Disorder (reduces obsessive/compulsive urges) and bulimia nervosa (reduces urge to binge)<br><strong>How it works:</strong> Modulates GABA and glutamate activity, which is thought to reduce impulsive binge urges<br><strong>Nursing pearl:</strong> Often causes appetite suppression, which can be helpful in BED specifically<br><strong>Watch for:</strong> Cognitive slowing ("brain fog"), tingling in the extremities'},
+{m:9,t:'Drug Guide',f:'💊 Dasotraline — class, use, and key monitoring?',b:'<strong>Class:</strong> Investigational stimulant-type medication<br><strong>Used for:</strong> Being studied for Binge Eating Disorder — not yet a first-line/established agent<br><strong>How it works:</strong> Affects dopamine and norepinephrine reuptake, similar in concept to other stimulant-class medications<br><strong>Nursing pearl:</strong> Know it as an emerging/investigational option, distinct from established BED medications like lisdexamfetamine<br><strong>Watch for:</strong> Still being studied — full safety profile is less established than approved options'},
+{m:9,t:'Drug Guide',f:'💊 Methylphenidate — class, use, and key timing teaching point?',b:'<strong>Class:</strong> Stimulant<br><strong>Used for:</strong> ADHD in children and adults<br><strong>How it works:</strong> Increases dopamine/norepinephrine availability, improving attention and impulse control<br><strong>Nursing pearl:</strong> Give the LAST daily dose before 4 PM to prevent insomnia; consider a "drug holiday" to offset growth suppression<br><strong>Watch for:</strong> Growth suppression with long-term use, appetite suppression, misuse potential'},
+{m:9,t:'Drug Guide',f:'💊 Guanfacine — class, use, and key discontinuation point?',b:'<strong>Class:</strong> Alpha-2 adrenergic agonist (non-stimulant)<br><strong>Used for:</strong> ADHD, sometimes as an alternative to stimulant medications<br><strong>How it works:</strong> Modulates norepinephrine activity in the prefrontal cortex, improving attention and impulse control without the misuse potential of stimulants<br><strong>Nursing pearl:</strong> Must be tapered gradually when discontinuing<br><strong>Watch for:</strong> Rebound hypertension if stopped abruptly; sedation, hypotension'},
+{m:9,t:'Drug Guide',f:'💊 SSRIs in Children/Adolescents — what is the single most important safety point?',b:'<strong>Class:</strong> Selective serotonin reuptake inhibitors<br><strong>Used for:</strong> Anxiety and depression in children/adolescents<br><strong>How it works:</strong> Increases serotonin availability to help regulate mood and anxiety<br><strong>Nursing pearl:</strong> Close monitoring is essential, especially in the first few weeks of treatment or after a dose change<br><strong>Watch for:</strong> Black box warning — increased risk of suicidal ideation in children and adolescents'}
+];
+</script>
+<script>
+var MODS = [
+  {id:7, icon:'🎭', name:'Module 7', sub:'Bipolar Spectrum Disorders & Schizophrenia Spectrum Disorders'},
+  {id:8, icon:'🧩', name:'Module 8', sub:'Neurocognitive Disorders & Substance-Related/Addictive Disorders'},
+  {id:9, icon:'🍽️', name:'Module 9', sub:'Eating Disorders & Children/Adolescent Mental Health'}
+];
+
+var deck = [];
+var idx = 0;
+var flipped = false;
+var mastered = {}; // key: card front text, value: 'got-it' | 'study-again'
+
+function shuffleArr(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+
+function updateProgressSummary(){
+  document.getElementById('ps-total').textContent = CARDS.length;
+  var masteredCount = Object.keys(mastered).filter(function(k){ return mastered[k]==='got-it'; }).length;
+  document.getElementById('ps-mastered').textContent = masteredCount;
+}
+
+function renderHome(){
+  var html = '';
+  MODS.forEach(function(m){
+    var count = CARDS.filter(function(c){return c.m===m.id && c.t!=='Drug Guide';}).length;
+    html += '<div class="mod-card" data-mod="'+m.id+'"><span class="mod-icon">'+m.icon+'</span><div class="mod-info"><h3>'+m.name+'</h3><p>'+m.sub+'</p></div><span class="mod-count">'+count+' cards</span></div>';
+  });
+  var drugCount = CARDS.filter(function(c){return c.t==='Drug Guide';}).length;
+  html += '<div class="section-divider">Focused Decks</div>';
+  html += '<div class="mod-card" data-mod="drugs"><span class="mod-icon">💊</span><div class="mod-info"><h3>Drug &amp; Medication Guide</h3><p>Every medication across Modules 7-9, in one deck</p></div><span class="mod-count">'+drugCount+' cards</span></div>';
+  html += '<div class="mod-card all-card" data-mod="all"><span class="mod-icon">📚</span><div class="mod-info"><h3>All Modules</h3><p>Full exam review — every topic combined, including drugs</p></div><span class="mod-count">'+CARDS.length+' cards</span></div>';
+  document.getElementById('mod-list').innerHTML = html;
+  document.querySelectorAll('.mod-card').forEach(function(el){
+    el.addEventListener('click', function(){
+      var mod = this.dataset.mod;
+      if(mod === 'all') startDeck(CARDS.slice());
+      else if(mod === 'drugs') startDeck(CARDS.filter(function(c){return c.t==='Drug Guide';}));
+      else startDeck(CARDS.filter(function(c){return c.m == mod && c.t !== 'Drug Guide';}));
+    });
+  });
+  updateProgressSummary();
+}
+
+function startDeck(cards){
+  deck = cards;
+  idx = 0;
+  flipped = false;
+  showScreen('deck');
+  renderCard();
+}
+
+function showScreen(name){
+  document.getElementById('screen-home').classList.toggle('on', name==='home');
+  document.getElementById('screen-deck').classList.toggle('on', name==='deck');
+  window.scrollTo(0,0);
+}
+
+function renderCard(){
+  var c = deck[idx];
+  document.getElementById('deck-prog-txt').textContent = 'Card ' + (idx+1) + ' of ' + deck.length;
+  document.getElementById('prog-fill').style.width = Math.round(((idx+1)/deck.length)*100) + '%';
+  document.getElementById('topic-badge').textContent = c.t;
+  document.getElementById('mod-tag').textContent = 'Module ' + c.m;
+  document.getElementById('card-front-text').textContent = c.f;
+  document.getElementById('card-back-text').innerHTML = c.b;
+  var flipCardEl = document.getElementById('flip-card');
+  flipped = false;
+  flipCardEl.classList.remove('flipped');
+  document.getElementById('prev-btn').disabled = (idx === 0);
+  document.getElementById('next-btn').disabled = (idx === deck.length-1);
+  renderDots();
+  updateMasteryButtons();
+}
+
+function renderDots(){
+  var row = document.getElementById('dots-row');
+  row.innerHTML = '';
+  deck.forEach(function(c, i){
+    var dot = document.createElement('span');
+    var key = c.f;
+    var cls = 'dot' + (i===idx?' cur':'') + (mastered[key] ? ' seen' : '');
+    dot.className = cls;
+    dot.title = 'Card ' + (i+1);
+    dot.addEventListener('click', function(){ idx = i; renderCard(); });
+    row.appendChild(dot);
+  });
+}
+
+function updateMasteryButtons(){
+  var key = deck[idx].f;
+  var state = mastered[key];
+  document.getElementById('got-it-btn').classList.toggle('active', state === 'got-it');
+  document.getElementById('study-again-btn').classList.toggle('active', state === 'study-again');
+}
+
+function flipCurrent(){
+  flipped = !flipped;
+  document.getElementById('flip-card').classList.toggle('flipped', flipped);
+}
+
+function goNext(){ if(idx < deck.length-1){ idx++; renderCard(); } }
+function goPrev(){ if(idx > 0){ idx--; renderCard(); } }
+
+function wireApp(){
+  renderHome();
+  document.getElementById('flip-card').addEventListener('click', flipCurrent);
+  document.getElementById('flip-btn').addEventListener('click', flipCurrent);
+  document.getElementById('next-btn').addEventListener('click', goNext);
+  document.getElementById('prev-btn').addEventListener('click', goPrev);
+  document.getElementById('exit-btn').addEventListener('click', function(){ showScreen('home'); renderHome(); });
+  document.getElementById('shuffle-btn').addEventListener('click', function(){
+    var cur = deck[idx];
+    deck = shuffleArr(deck);
+    idx = deck.indexOf(cur);
+    if(idx === -1) idx = 0;
+    renderCard();
+    var btn = document.getElementById('shuffle-btn');
+    var orig = btn.innerHTML;
+    btn.innerHTML = '✓ Shuffled!';
+    setTimeout(function(){ btn.innerHTML = orig; }, 1200);
+  });
+  document.getElementById('got-it-btn').addEventListener('click', function(){
+    var key = deck[idx].f;
+    mastered[key] = (mastered[key] === 'got-it') ? null : 'got-it';
+    if(mastered[key]===null) delete mastered[key];
+    updateMasteryButtons();
+    renderDots();
+  });
+  document.getElementById('study-again-btn').addEventListener('click', function(){
+    var key = deck[idx].f;
+    mastered[key] = (mastered[key] === 'study-again') ? null : 'study-again';
+    if(mastered[key]===null) delete mastered[key];
+    updateMasteryButtons();
+    renderDots();
+  });
+  document.addEventListener('keydown', function(e){
+    if(!document.getElementById('screen-deck').classList.contains('on')) return;
+    if(e.key === 'ArrowRight') goNext();
+    else if(e.key === 'ArrowLeft') goPrev();
+    else if(e.key === ' '){ e.preventDefault(); flipCurrent(); }
+  });
+}
+wireApp();
+</script>
+</body>
+</html>
